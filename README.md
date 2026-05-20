@@ -1,6 +1,6 @@
 # DPerFL-RSR: Supplementary Materials & Reproducibility Guide
 
-This repository provides the supplementary materials and reproducibility resources for the paper: **"DPerFL-RSR: Decentralized Personalized Federated Regression Algorithm with Robustness and Support Recovery"** (Anonymous Submission).
+This repository provides the supplementary materials and reproducibility resources for the paper: **"DPerFL-RSR: Mining Clusters and Sparse Features in Decentralized Personalized Federated Learning"** (Anonymous Submission).
 
 ## 📂 Repository Contents
 
