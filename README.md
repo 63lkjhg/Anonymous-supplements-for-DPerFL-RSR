@@ -31,8 +31,7 @@ To reproduce the experimental results:
 
 1. **Environment Setup:** Ensure you have **R 4.1.2** (or a compatible version) installed.
 2. **Files:** Unzip `final_version.zip` to access the source code and datasets.
-3. **Execution:** Refer to the internal `README` or comments within the R scripts for specific execution commands and dependency requirements (e.g., `doParallel`, `foreach`).
-4. **Baseline Reference:** Note that the implementation and environment requirements for the baseline algorithm **PerFL-RSR** are based on the original study. For further details, please refer to its official publication: [https://www.tandfonline.com/doi/full/10.1080/01621459.2024.2321652](https://www.tandfonline.com/doi/full/10.1080/01621459.2024.2321652).
+3. **Baseline Reference:** Note that the implementation and environment requirements for the baseline algorithm **PerFL-RSR** are based on the original study. For further details, please refer to its official publication: [https://www.tandfonline.com/doi/full/10.1080/01621459.2024.2321652](https://www.tandfonline.com/doi/full/10.1080/01621459.2024.2321652).
 
 ---
 *Note: This repository is maintained anonymously for the duration of the peer-review process.*
