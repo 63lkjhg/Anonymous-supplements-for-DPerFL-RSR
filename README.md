@@ -176,8 +176,6 @@ Communities and Crime is evaluated on its standardized response scale. ACS uses 
 
 AMS is the number of distinct scalar coefficient values after pooling the returned coefficients across clients and rounding to three decimal places, including intercepts and zero. It measures coefficient-value diversity and grouping.
 
-
-
 Tables report means and sample standard deviations over 75 repetitions. Batch runtime is the recorded wall-clock time for all 75 repetitions with 31 workers, including the method-specific training pipeline and evaluation. Preprocessing and split generation precede fitting.
 
 ## 4. Dataset descriptions, preprocessing, and geographical graphs
