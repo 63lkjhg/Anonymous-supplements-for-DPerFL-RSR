@@ -140,7 +140,7 @@ Individual estimation uses $K_1=6000$, $\sigma=1$, $\lambda_2=0.1$, $\iota_2=3$,
 
 PerFL-RSR uses Huber parameter 3, `itermax=1000`, `proportion=1`, $\rho=2$, $\tau=1$, and $\iota=3$. Its penalty sequence is `exp(seq(log(10), log(1e-6), length=10))`, with fusion and sparsity parameters equal to its second and sixth entries, approximately 1.668100537 and 0.001291550. Initialization uses the first column of `Unitfit`'s coefficient output, including its training-only two-fold procedure. PerFL-RSR uses coefficient-change stopping and all-pairs fusion.
 
-**FedAvg.** The implementation follows the Huber–SCAD/MCP template supplied with PerFL-RSR. Within each training split, two-fold local cross-validation in `Unitfit` selects client Huber thresholds and penalty parameters. Initialization is the equally weighted average of the selected local coefficients, and the shared penalty coefficient is the equally weighted mean of the selected client values. The SCAD shape parameter is 3.7 and the MCP shape parameter is 3. Updates use $\rho=2$, $\tau=0.03$, and at most 5,000 iterations. Stopping requires the coefficient-change norm, primal residual, and proximal-gradient mapping to be at most 0.001 for five consecutive iterations; the mapping step is 0.02. The aggregation gives equal weight to each client.
+**FedAvg.** The implementation follows the Huber–SCAD/MCP template supplied with PerFL-RSR. Initialization is the equally weighted average of the selected local coefficients, and the shared penalty coefficient is the equally weighted mean of the selected client values. The SCAD shape parameter is 3.7 and the MCP shape parameter is 3. Updates use $\rho=2$, $\tau=0.03$, and at most 5,000 iterations. Stopping requires the coefficient-change norm, primal residual, and proximal-gradient mapping to be at most 0.001 for five consecutive iterations; the mapping step is 0.02. The aggregation gives equal weight to each client.
 
 **Ditto and IFCA.** Both use the local objective
 
@@ -158,9 +158,9 @@ G(w)=\frac1M\sum_m F_m(w),\qquad
 h_m(v_m;w)=F_m(v_m)+\frac{0.1}{2}\|v_m-w\|_2^2.
 $$
 
-Each round takes one full-gradient step in each branch, using step sizes $1/(\max_m L_m+0.001)$ globally and $1/(L_m+0.001+0.1)$ locally, where $L_m=\|X_m\|_2^2/n_m$. All coefficients start at zero. The maximum is 2,000 iterations; stopping requires the global gradient norm and maximum personalized gradient norm to be at most $10^{-5}$. Its public reference implementation is [litian96/ditto](https://github.com/litian96/ditto).
+Each round takes one full-gradient step in each branch, using step sizes $1/(\max_m L_m+0.001)$ globally and $1/(L_m+0.001+0.1)$ locally, where $L_m=\|X_m\|_2^2/n_m$. All coefficients start at zero. Its public reference implementation is [litian96/ditto](https://github.com/litian96/ditto).
 
-[IFCA](https://papers.neurips.cc/paper_files/paper/2020/hash/e32cc80bf07915058ce90722ee17bb71-Abstract.html) maintains $K=2$ cluster models for Communities and Crime, ACS, and Ames, and $K=4$ for California Housing. Clients select the model with the smallest local training objective. Cluster gradients are summed and divided by the total client count $M$, with step size $1/(\max_m L_m+0.001)$. Each repetition uses three restarts initialized independently from $N(0,0.1^2)$ and at most 2,000 rounds per restart; the restart with the smallest final training objective is returned. Stopping requires stable assignments for two rounds and stacked cluster-gradient norm at most $10^{-5}$. Its public reference implementation is [jichan3751/ifca](https://github.com/jichan3751/ifca). DPerFL-RSR forms coordinate-wise groups through fusion, while IFCA uses a prespecified number of complete cluster models.
+[IFCA](https://papers.neurips.cc/paper_files/paper/2020/hash/e32cc80bf07915058ce90722ee17bb71-Abstract.html) maintains $K=2$ cluster models for Communities and Crime, ACS, and Ames, and $K=4$ for California Housing. Clients select the model with the smallest local training objective. Cluster gradients are summed and divided by the total client count $M$. Its public reference implementation is [jichan3751/ifca](https://github.com/jichan3751/ifca). DPerFL-RSR forms coordinate-wise groups through fusion, while IFCA uses a prespecified number of complete cluster models.
 
 ### 3.4 Evaluation and timing
 
@@ -176,7 +176,7 @@ Communities and Crime is evaluated on its standardized response scale. ACS uses 
 
 AMS is the number of distinct scalar coefficient values after pooling the returned coefficients across clients and rounding to three decimal places, including intercepts and zero. It measures coefficient-value diversity and grouping.
 
-For IFCA, the coefficient matrix assigns each client its selected cluster model. Pooling its columns gives the same AMS as pooling all occupied cluster models; identical scalar values across clusters are counted once.
+
 
 Tables report means and sample standard deviations over 75 repetitions. Batch runtime is the recorded wall-clock time for all 75 repetitions with 31 workers, including the method-specific training pipeline and evaluation. The FedAvg pipeline includes the local `Unitfit` paths, Ditto includes both global and personalized updates, and IFCA includes all three restarts. Preprocessing and split generation precede fitting.
 
