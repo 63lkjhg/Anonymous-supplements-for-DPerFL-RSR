@@ -178,7 +178,7 @@ AMS is the number of distinct scalar coefficient values after pooling the return
 
 
 
-Tables report means and sample standard deviations over 75 repetitions. Batch runtime is the recorded wall-clock time for all 75 repetitions with 31 workers, including the method-specific training pipeline and evaluation. The FedAvg pipeline includes the local `Unitfit` paths, Ditto includes both global and personalized updates, and IFCA includes all three restarts. Preprocessing and split generation precede fitting.
+Tables report means and sample standard deviations over 75 repetitions. Batch runtime is the recorded wall-clock time for all 75 repetitions with 31 workers, including the method-specific training pipeline and evaluation. Preprocessing and split generation precede fitting.
 
 ## 4. Dataset descriptions, preprocessing, and geographical graphs
 
