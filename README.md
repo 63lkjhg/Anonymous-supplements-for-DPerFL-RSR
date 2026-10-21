@@ -140,7 +140,7 @@ Individual estimation uses $K_1=6000$, $\sigma=1$, $\lambda_2=0.1$, $\iota_2=3$,
 
 PerFL-RSR uses Huber parameter 3, `itermax=1000`, `proportion=1`, $\rho=2$, $\tau=1$, and $\iota=3$. Its penalty sequence is `exp(seq(log(10), log(1e-6), length=10))`, with fusion and sparsity parameters equal to its second and sixth entries, approximately 1.668100537 and 0.001291550. Initialization uses the first column of `Unitfit`'s coefficient output, including its training-only two-fold procedure. PerFL-RSR uses coefficient-change stopping and all-pairs fusion.
 
-**FedAvg.** The implementation follows the Huber–SCAD/MCP template supplied with PerFL-RSR. Initialization is the equally weighted average of the selected local coefficients, and the shared penalty coefficient is the equally weighted mean of the selected client values. The SCAD shape parameter is 3.7 and the MCP shape parameter is 3. Updates use $\rho=2$, $\tau=0.03$, and at most 5,000 iterations. Stopping requires the coefficient-change norm, primal residual, and proximal-gradient mapping to be at most 0.001 for five consecutive iterations; the mapping step is 0.02. The aggregation gives equal weight to each client.
+**FedAvg.** The implementation follows the Huber–SCAD/MCP template supplied with PerFL-RSR. Huber thresholds and penalty parameters are selected by two-fold cross-validation within each client's training data. The SCAD and MCP shape parameters are 3.7 and 3, respectively. Updates use $\rho=2$ and $\tau=0.03$, with equal weight assigned to each client during aggregation.
 
 **Ditto and IFCA.** Both use the local objective
 
