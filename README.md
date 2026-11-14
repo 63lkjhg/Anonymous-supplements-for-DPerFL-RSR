@@ -83,6 +83,10 @@ For ACS, Ames, and California Housing, run `realdata_temp.R` after all ten resul
 
 Synthetic experiments are organized into comparison, connection-ratio, parameter, and noise subdirectories. Run their scripts from the corresponding experiment directory. The `template` directory contains self-contained examples for the methods. For all four comparison methods, non-intercept covariates are generated and standardized separately within each client before generating the response from the specified coefficients and noise. The design matrix includes a leading column of ones.
 
+For method comparisons, use the same `SYNTH_M`, `SYNTH_N`, and `SYNTH_NOISE` settings for every method. The three client/sample-size pairs are `(20, 50)`, `(20, 100)`, and `(50, 100)`; noise is `t` or `normal`, with SCAD and MCP evaluated separately. The default Individual and DPerFL-RSR entries both use `(50, 100)`. For example, set `Sys.setenv(SYNTH_M="20", SYNTH_N="50", SYNTH_NOISE="t")` before running the selected comparison entry in a fresh R session.
+
+When iteration histories are requested, `trace$k` counts completed updates; the coefficient state has manuscript superscript `k+1`. The parameter `K2` counts both stages, so Stage 2 performs `K2-K1` updates.
+
 ### Saved results
 
 The synthetic result objects are stored in the supplied Rdata files, relative to `final version/`:
@@ -148,7 +152,7 @@ Both SCAD and MCP are evaluated. The DPerFL-RSR settings are:
 | California Housing | SCAD | 100 | 750 | 1 | 0.08 | 0.07 |
 | California Housing | MCP | 100 | 1,000 | 1 | 0.08 | 0.07 |
 
-For every dataset, $\iota_1=\iota_2=3$, $\rho_1=\rho_2^{(K_1+1)}=2$, and $\alpha=1.00001$. The script parameter $K_2$ is the total iteration count: Stage 2 performs $K_2-K_1$ updates. The geographically defined graph specifies the pairs coupled by DPerFL-RSR.
+For every dataset, $\iota_1=\iota_2=3$, $\rho_1=\rho_2^{(K_1+1)}=2$, $a=0.75$, and $\tau=75000$. The script parameter $K_2$ is the total iteration count: Stage 2 performs $K_2-K_1$ updates. The geographically defined graph specifies the pairs coupled by DPerFL-RSR. At iteration $k_2$, DPerFL-RSR uses $\rho_2^{(k_2)}=\rho_2^{(K_1+1)}[1+(k_2-K_1-1)/\tau]^a$. The synchronous synthetic experiments use $a=0.75$ and $\tau=7500$.
 
 Individual estimation uses $K_1=6000$, $\sigma=1$, $\lambda_2=0.1$, $\iota_2=3$, and $\rho_1=2$ on each dataset. It fits a separate sparse Huber regression at each client.
 
@@ -288,8 +292,8 @@ The administrative level determines the available geographical relation. Communi
 | Communities and Crime | IFCA | L2 | 0.36642 (0.10564) | 147.907 (4.722) | 5.148 |
 | Communities and Crime | PerFL-RSR | SCAD | 0.38483 (0.14922) | 38.213 (2.440) | 173.941 |
 | Communities and Crime | PerFL-RSR | MCP | 0.38393 (0.14881) | 39.427 (2.590) | 124.676 |
-| Communities and Crime | DPerFL-RSR | SCAD | 0.30771 (0.08642) | 13.280 (1.673) | 10.217 |
-| Communities and Crime | DPerFL-RSR | MCP | 0.31150 (0.08617) | 9.187 (1.421) | 9.390 |
+| Communities and Crime | DPerFL-RSR | SCAD | 0.30882 (0.08543) | 12.493 (1.597) | 8.557 |
+| Communities and Crime | DPerFL-RSR | MCP | 0.31255 (0.08576) | 8.320 (1.232) | 8.355 |
 | ACS | Individual | SCAD | 0.87449 (0.06053) | 194.307 (6.247) | 1.361 |
 | ACS | Individual | MCP | 0.85229 (0.05882) | 198.147 (6.390) | 1.344 |
 | ACS | FedAvg | SCAD | 0.84590 (0.16122) | 5.613 (1.762) | 4.721 |
@@ -298,8 +302,8 @@ The administrative level determines the available geographical relation. Communi
 | ACS | IFCA | L2 | 0.70312 (0.04467) | 14.413 (4.117) | 2.360 |
 | ACS | PerFL-RSR | SCAD | 0.72035 (0.04780) | 12.867 (0.342) | 7.056 |
 | ACS | PerFL-RSR | MCP | 0.72034 (0.04781) | 12.867 (0.342) | 5.866 |
-| ACS | DPerFL-RSR | SCAD | 0.71508 (0.04562) | 10.120 (0.900) | 0.915 |
-| ACS | DPerFL-RSR | MCP | 0.71177 (0.04725) | 10.653 (1.180) | 0.876 |
+| ACS | DPerFL-RSR | SCAD | 0.71508 (0.04562) | 10.093 (0.857) | 0.763 |
+| ACS | DPerFL-RSR | MCP | 0.71174 (0.04728) | 10.547 (1.004) | 0.757 |
 | Ames | Individual | SCAD | 0.02685 (0.00409) | 95.507 (3.978) | 4.467 |
 | Ames | Individual | MCP | 0.02594 (0.00357) | 90.413 (3.175) | 4.465 |
 | Ames | FedAvg | SCAD | 0.06641 (0.06800) | 6.493 (3.800) | 3.220 |
@@ -308,8 +312,8 @@ The administrative level determines the available geographical relation. Communi
 | Ames | IFCA | L2 | 0.01973 (0.00350) | 32.933 (9.878) | 1.185 |
 | Ames | PerFL-RSR | SCAD | 0.02133 (0.00352) | 19.080 (1.228) | 5.049 |
 | Ames | PerFL-RSR | MCP | 0.02132 (0.00352) | 19.267 (1.234) | 4.102 |
-| Ames | DPerFL-RSR | SCAD | 0.02027 (0.00356) | 12.160 (5.477) | 2.465 |
-| Ames | DPerFL-RSR | MCP | 0.02013 (0.00354) | 11.920 (1.916) | 2.397 |
+| Ames | DPerFL-RSR | SCAD | 0.02027 (0.00356) | 11.840 (4.378) | 2.223 |
+| Ames | DPerFL-RSR | MCP | 0.02013 (0.00354) | 11.480 (1.492) | 2.224 |
 | California Housing | Individual | SCAD | 0.07935 (0.01183) | 148.280 (4.082) | 72.304 |
 | California Housing | Individual | MCP | 0.07831 (0.01219) | 148.800 (4.331) | 72.545 |
 | California Housing | FedAvg | SCAD | 0.35666 (0.15773) | 2.200 (1.551) | 18.903 |
@@ -318,16 +322,16 @@ The administrative level determines the available geographical relation. Communi
 | California Housing | IFCA | L2 | 0.08179 (0.00994) | 44.160 (4.589) | 7.840 |
 | California Housing | PerFL-RSR | SCAD | 0.13737 (0.01008) | 11.920 (0.395) | 20.925 |
 | California Housing | PerFL-RSR | MCP | 0.13762 (0.01049) | 11.920 (0.319) | 19.947 |
-| California Housing | DPerFL-RSR | SCAD | 0.07951 (0.00704) | 47.293 (3.893) | 9.358 |
-| California Housing | DPerFL-RSR | MCP | 0.07826 (0.00679) | 42.693 (3.373) | 12.460 |
+| California Housing | DPerFL-RSR | SCAD | 0.07954 (0.00715) | 47.773 (4.260) | 9.246 |
+| California Housing | DPerFL-RSR | MCP | 0.07829 (0.00694) | 43.293 (3.229) | 12.299 |
 
-**Communities and Crime.** DPerFL-RSR attains the lowest mean MSE under both penalties. Relative to PerFL-RSR, mean MSE is 18.9%–20.0% lower, AMS is 65.2%–76.7% lower, and batch runtime is 92.5%–94.1% shorter. Its mean AMS is also below individual estimation, Ditto, and IFCA. These results support information sharing and coefficient grouping when every client has fewer training observations than coefficients.
+**Communities and Crime.** DPerFL-RSR attains the lowest mean MSE under both penalties. Relative to PerFL-RSR, mean MSE is 18.6%–19.8% lower, AMS is 67.3%–78.9% lower, and batch runtime is 93.3%–95.1% shorter. Its mean AMS is also below individual estimation, Ditto, and IFCA. These results support information sharing and coefficient grouping when every client has fewer training observations than coefficients.
 
-**ACS.** DPerFL-RSR has lower mean MSE than PerFL-RSR, individual estimation, FedAvg, and Ditto, and the shortest batch runtime. IFCA gives the lowest mean MSE at 0.70312; DPerFL-RSR gives 0.71508 with SCAD and 0.71177 with MCP, together with 29.8% and 26.1% lower AMS than IFCA. This low-dimensional setting illustrates the relationship between prediction and coordinate-wise coefficient sharing.
+**ACS.** DPerFL-RSR has lower mean MSE than PerFL-RSR, individual estimation, FedAvg, and Ditto, and the shortest batch runtime. IFCA gives the lowest mean MSE at 0.70312; DPerFL-RSR gives 0.71508 with SCAD and 0.71174 with MCP, together with 30.0% and 26.8% lower AMS than IFCA. This low-dimensional setting illustrates the relationship between prediction and coordinate-wise coefficient sharing.
 
-**Ames Housing.** Relative to PerFL-RSR, DPerFL-RSR reduces mean MSE by 5.0%–5.6%, mean AMS by 36.3%–38.1%, and batch runtime by 41.6%–51.2%. Ditto gives the lowest mean MSE at 0.01720, while DPerFL-RSR has 96.0%–96.1% lower AMS. This experiment illustrates compact coefficient sharing across high- and low-dimensional clients with unequal sample sizes.
+**Ames Housing.** Relative to PerFL-RSR, DPerFL-RSR reduces mean MSE by 5.0%–5.6%, mean AMS by 37.9%–40.4%, and batch runtime by 45.8%–56.0%. Ditto gives the lowest mean MSE at 0.01720, while DPerFL-RSR has 96.1%–96.2% lower AMS. This experiment illustrates compact coefficient sharing across high- and low-dimensional clients with unequal sample sizes.
 
-**California Housing.** Relative to PerFL-RSR, DPerFL-RSR reduces mean MSE by 42.1%–43.1% and batch runtime by 37.5%–55.3%. Its mean MSE is numerically close to individual estimation: 0.07951 versus 0.07935 with SCAD and 0.07826 versus 0.07831 with MCP, with 68.1% and 71.3% lower AMS. One possible interpretation is that county-level relationships admit approximate coefficient sharing, so fusion primarily reduces coefficient diversity while retaining similar prediction error. Relative to Ditto, DPerFL-RSR has 5.0%–6.6% higher mean MSE and 89.2%–90.3% lower mean AMS. These results illustrate the potential for a compact coefficient representation across a mixture of high- and low-dimensional clients.
+**California Housing.** Relative to PerFL-RSR, DPerFL-RSR reduces mean MSE by 42.1%–43.1% and batch runtime by 38.3%–55.8%. Its mean MSE is numerically close to individual estimation: 0.07954 versus 0.07935 with SCAD and 0.07829 versus 0.07831 with MCP, with 67.8% and 70.9% lower AMS. One possible interpretation is that county-level relationships admit approximate coefficient sharing, so fusion primarily reduces coefficient diversity while retaining similar prediction error. Relative to Ditto, DPerFL-RSR has 5.0%–6.7% higher mean MSE and 89.1%–90.1% lower mean AMS. These results illustrate the potential for a compact coefficient representation across a mixture of high- and low-dimensional clients.
 
 ### Repeated-split hypothesis comparisons
 
@@ -343,46 +347,46 @@ where $s_d$ is the sample standard deviation of the 75 paired differences. Both 
 
 | Dataset | Penalty | Comparator | Mean MSE difference | Paired Holm $p$ | Pooled-ratio Holm $p$ | Equal-client-ratio Holm $p$ |
 | --- | --- | --- | ---: | ---: | ---: | ---: |
-| Communities and Crime | SCAD | PerFL-RSR | -0.07711926 | 3.434e-11 | 0.303253 | 0.348499 |
-| Communities and Crime | SCAD | individual | -0.24221947 | 3.903e-31 | 3.430e-5 | 6.221e-5 |
-| Communities and Crime | SCAD | FedAvg | -0.65477307 | 6.340e-41 | 1.044e-8 | 2.684e-8 |
-| Communities and Crime | SCAD | Ditto | -0.03388281 | 0.000263 | 0.660866 | 0.691691 |
-| Communities and Crime | SCAD | IFCA | -0.05870393 | 4.866e-9 | 0.382983 | 0.425991 |
-| Communities and Crime | MCP | PerFL-RSR | -0.07242917 | 1.901e-10 | 0.318771 | 0.361994 |
-| Communities and Crime | MCP | individual | -0.25228821 | 7.241e-32 | 2.244e-5 | 4.174e-5 |
-| Communities and Crime | MCP | FedAvg | -0.65098217 | 6.340e-41 | 1.044e-8 | 2.684e-8 |
-| Communities and Crime | MCP | Ditto | -0.03009258 | 0.000263 | 0.660866 | 0.691691 |
-| Communities and Crime | MCP | IFCA | -0.05491370 | 4.866e-9 | 0.382983 | 0.425991 |
-| ACS | SCAD | PerFL-RSR | -0.00526641 | 2.331e-7 | 0.340015 | 0.340015 |
-| ACS | SCAD | individual | -0.15941449 | 4.542e-54 | 2.359e-14 | 2.359e-14 |
-| ACS | SCAD | FedAvg | -0.13082432 | 3.408e-10 | 0.340015 | 0.340015 |
-| ACS | SCAD | Ditto | -0.07276267 | 1.539e-39 | 2.579e-7 | 2.579e-7 |
-| ACS | SCAD | IFCA | 0.01196174 | 7.515e-16 | 0.113065 | 0.113065 |
-| ACS | MCP | PerFL-RSR | -0.00856685 | 1.356e-11 | 0.319592 | 0.319592 |
-| ACS | MCP | individual | -0.14051845 | 3.649e-52 | 2.958e-13 | 2.958e-13 |
-| ACS | MCP | FedAvg | -0.13744502 | 1.483e-10 | 0.340015 | 0.340015 |
-| ACS | MCP | Ditto | -0.07607026 | 3.886e-41 | 6.613e-8 | 6.613e-8 |
-| ACS | MCP | IFCA | 0.00865415 | 3.408e-10 | 0.340015 | 0.340015 |
-| Ames | SCAD | PerFL-RSR | -0.00106215 | 6.119e-18 | 0.045316 | 0.040096 |
-| Ames | SCAD | individual | -0.00658228 | 1.161e-32 | 5.256e-5 | 3.830e-5 |
-| Ames | SCAD | FedAvg | -0.04614218 | 2.966e-7 | 0.549084 | 0.527721 |
-| Ames | SCAD | Ditto | 0.00306266 | 1.238e-22 | 0.010876 | 0.009135 |
-| Ames | SCAD | IFCA | 0.00053412 | 0.003036 | 0.911832 | 0.896904 |
-| Ames | MCP | PerFL-RSR | -0.00119067 | 1.402e-21 | 0.015213 | 0.012942 |
-| Ames | MCP | individual | -0.00581655 | 2.486e-27 | 0.001232 | 0.000974 |
-| Ames | MCP | FedAvg | -0.05503096 | 1.691e-8 | 0.535906 | 0.510779 |
-| Ames | MCP | Ditto | 0.00292407 | 1.522e-21 | 0.015213 | 0.012942 |
-| Ames | MCP | IFCA | 0.00039553 | 0.016049 | 0.911832 | 0.896904 |
-| California Housing | SCAD | PerFL-RSR | -0.05786284 | 1.844e-68 | 1.741e-24 | 4.577e-25 |
-| California Housing | SCAD | individual | 0.00015672 | 1.000000 | 1.000000 | 1.000000 |
-| California Housing | SCAD | FedAvg | -0.27715741 | 7.285e-24 | 0.006185 | 0.004762 |
-| California Housing | SCAD | Ditto | 0.00495546 | 2.281e-5 | 1.000000 | 1.000000 |
-| California Housing | SCAD | IFCA | -0.00228310 | 0.016932 | 1.000000 | 1.000000 |
-| California Housing | MCP | PerFL-RSR | -0.05935996 | 6.157e-66 | 1.518e-22 | 4.195e-23 |
-| California Housing | MCP | individual | -0.00004304 | 1.000000 | 1.000000 | 1.000000 |
-| California Housing | MCP | FedAvg | -0.27818530 | 3.392e-24 | 0.005920 | 0.004527 |
-| California Housing | MCP | Ditto | 0.00371221 | 0.000558 | 1.000000 | 1.000000 |
-| California Housing | MCP | IFCA | -0.00352636 | 0.000135 | 1.000000 | 1.000000 |
+| Communities and Crime | SCAD | PerFL-RSR | -0.07601367 | 1.130e-10 | 0.351265 | 0.400641 |
+| Communities and Crime | SCAD | individual | -0.24111388 | 1.121e-30 | 4.702e-05 | 8.407e-05 |
+| Communities and Crime | SCAD | FedAvg | -0.65366748 | 1.191e-40 | 1.297e-08 | 3.295e-08 |
+| Communities and Crime | SCAD | Ditto | -0.03277722 | 0.000478 | 0.703087 | 0.733765 |
+| Communities and Crime | SCAD | IFCA | -0.05759835 | 9.494e-09 | 0.413195 | 0.457833 |
+| Communities and Crime | MCP | PerFL-RSR | -0.07138065 | 3.908e-10 | 0.351265 | 0.400641 |
+| Communities and Crime | MCP | individual | -0.25123970 | 1.095e-31 | 2.552e-05 | 4.719e-05 |
+| Communities and Crime | MCP | FedAvg | -0.64993366 | 8.456e-41 | 1.185e-08 | 3.032e-08 |
+| Communities and Crime | MCP | Ditto | -0.02904406 | 0.000478 | 0.703087 | 0.733765 |
+| Communities and Crime | MCP | IFCA | -0.05386519 | 9.494e-09 | 0.413195 | 0.457833 |
+| ACS | SCAD | PerFL-RSR | -0.00526313 | 2.341e-07 | 0.339603 | 0.339603 |
+| ACS | SCAD | individual | -0.15941121 | 4.538e-54 | 2.358e-14 | 2.358e-14 |
+| ACS | SCAD | FedAvg | -0.13082105 | 4.042e-10 | 0.339603 | 0.339603 |
+| ACS | SCAD | Ditto | -0.07275940 | 1.547e-39 | 2.584e-07 | 2.584e-07 |
+| ACS | SCAD | IFCA | 0.01196502 | 7.319e-16 | 0.112663 | 0.112663 |
+| ACS | MCP | PerFL-RSR | -0.00859476 | 1.456e-11 | 0.322135 | 0.322135 |
+| ACS | MCP | individual | -0.14054636 | 3.804e-52 | 3.029e-13 | 3.029e-13 |
+| ACS | MCP | FedAvg | -0.13747293 | 1.466e-10 | 0.339603 | 0.339603 |
+| ACS | MCP | Ditto | -0.07609817 | 3.735e-41 | 6.509e-08 | 6.509e-08 |
+| ACS | MCP | IFCA | 0.00862624 | 4.042e-10 | 0.339603 | 0.339603 |
+| Ames | SCAD | PerFL-RSR | -0.00106162 | 6.348e-18 | 0.045567 | 0.040324 |
+| Ames | SCAD | individual | -0.00658176 | 1.179e-32 | 5.280e-05 | 3.847e-05 |
+| Ames | SCAD | FedAvg | -0.04614165 | 2.967e-07 | 0.549106 | 0.527743 |
+| Ames | SCAD | Ditto | 0.00306319 | 1.209e-22 | 0.010828 | 0.009094 |
+| Ames | SCAD | IFCA | 0.00053464 | 0.003021 | 0.911384 | 0.896453 |
+| Ames | MCP | PerFL-RSR | -0.00119062 | 1.423e-21 | 0.015254 | 0.012978 |
+| Ames | MCP | individual | -0.00581649 | 2.496e-27 | 0.001233 | 0.000975 |
+| Ames | MCP | FedAvg | -0.05503091 | 1.691e-08 | 0.535909 | 0.510781 |
+| Ames | MCP | Ditto | 0.00292412 | 1.527e-21 | 0.015254 | 0.012978 |
+| Ames | MCP | IFCA | 0.00039558 | 0.016048 | 0.911384 | 0.896453 |
+| California Housing | SCAD | PerFL-RSR | -0.05783065 | 3.995e-69 | 5.201e-25 | 1.350e-25 |
+| California Housing | SCAD | individual | 0.00018891 | 1.000000 | 1.000000 | 1.000000 |
+| California Housing | SCAD | FedAvg | -0.27712522 | 7.330e-24 | 0.006193 | 0.004768 |
+| California Housing | SCAD | Ditto | 0.00498765 | 2.267e-05 | 1.000000 | 1.000000 |
+| California Housing | SCAD | IFCA | -0.00225091 | 0.019682 | 1.000000 | 1.000000 |
+| California Housing | MCP | PerFL-RSR | -0.05933622 | 8.986e-67 | 3.493e-23 | 9.490e-24 |
+| California Housing | MCP | individual | -0.00001930 | 1.000000 | 1.000000 | 1.000000 |
+| California Housing | MCP | FedAvg | -0.27816156 | 3.488e-24 | 0.005953 | 0.004554 |
+| California Housing | MCP | Ditto | 0.00373594 | 0.000396 | 1.000000 | 1.000000 |
+| California Housing | MCP | IFCA | -0.00350262 | 0.000132 | 1.000000 | 1.000000 |
 
 A negative mean difference favors DPerFL-RSR. Both dependence-sensitive calculations support lower mean MSE for DPerFL-RSR than PerFL-RSR on Ames and California Housing, and than FedAvg on Communities and Crime and California Housing. Comparisons with individual estimation support lower mean MSE on Communities and Crime, ACS, and Ames. The ACS comparison with Ditto favors DPerFL-RSR, whereas the Ames comparison favors Ditto.
 
@@ -438,13 +442,13 @@ The two methods use the following parameters for both SCAD and MCP:
 | Sparsity parameter $\lambda_2$ | 0.1 |
 | Shape parameters $\iota_1,\iota_2$ | 3, 3 |
 | Stage-1 $\rho_1$ and initial Stage-2 $\rho_2$ | 2, 2 |
-| Multiplicative $\rho_2$ update factor $\alpha$ | 1.000001 |
+| Stage-2 growth exponent $a$ and scale $\tau$ | 0.75, 750,000 |
 | Asynchronous waiting threshold $W_m$ | 0.05 s |
 | Asynchronous disconnection threshold $D_m$ | 2 s |
 
 Stage 2 starts from the Stage-1 coefficient estimates. Each oriented $q_{mm'}$ is initialized with neighbor $m'$'s Stage-1 coefficient, and $\gamma_{mm'}=0$. The initialized neighboring auxiliary value is $-\rho_{2,\mathrm{initial}}\beta_{m',\mathrm{initial}}$, assigned index $K_1$. After updating its coefficient, an asynchronous client sends its auxiliary vector and local iteration index, waits for fresh neighboring inputs up to $W_m$, and then updates $q$, $\gamma$, and $\rho_2$. It uses the largest received neighbor index, reusing the stored input when a newer one is unavailable. The initialized index-$K_1$ value is available before the first iterative message arrives.
 
-Silence is measured from the Stage-2 start or the last accepted newer iterative message. If it exceeds $D_m$, the client sends a disconnection notice and permanently removes that neighbor; receiving such a notice also closes the connection. Before the next coefficient update, removed neighbors leave the fusion terms. If the positive remaining degree $d_{\mathrm{new}}$ requires a larger $\rho_2$ to satisfy Assumption 2, it is multiplied by $d_{\mathrm{old}}/d_{\mathrm{new}}$. A client with no remaining neighbors ends Stage 2. At normal completion, a client sends its last auxiliary vector to help updating neighbors finish. A recipient retains an accepted final input in its fusion terms and stops sending messages to that neighbor, waiting for its updates, and checking its silence.
+Silence is measured from the Stage-2 start or the last accepted newer iterative message. If it exceeds $D_m$, the client sends a disconnection notice and permanently removes that neighbor; receiving such a notice also closes the connection. Before the next coefficient update, removed neighbors leave the fusion terms. If the positive remaining degree $d_{\mathrm{new}}$ requires a larger $\rho_2$ to satisfy Assumption 2, it is multiplied by $d_{\mathrm{old}}/d_{\mathrm{new}}$. Subsequent scheduled penalty values retain any degree correction. A client with no remaining neighbors ends Stage 2. At normal completion, a client sends its last auxiliary vector to help updating neighbors finish. A recipient retains an accepted final input in its fusion terms and stops sending messages to that neighbor, waiting for its updates, and checking its silence.
 
 The synchronous method uses a common iteration barrier and waits for the required current-iteration messages. Both methods run with the same transport model. The environment imposes finite delays rather than permanent network failures, since the synchronous algorithm has no mechanism for permanent disconnection. Such delays can nevertheless exceed the asynchronous disconnection threshold. A closed asynchronous connection is not reopened when the network condition recovers.
 
@@ -498,7 +502,7 @@ The same repetition seeds are used for both penalties. Each noise/penalty file c
 
 AD is the equal-client mean coefficient error, $M^{-1}\sum_m\|\widehat\beta_m-\beta_m\|_2$. In each repetition, the curve at local-update index $k$ uses each client's coefficient after its own $k$th update. The associated time is the latest completion time of that update among all clients. AD and completion time are then averaged separately over 100 repetitions, for $k=1,\ldots,1000$. The saved `matched_trace` contains these per-repetition records. The separate `trace` contains the coefficient error at simulated time points.
 
-The horizontal axis reports simulated Stage-2 time measured from common initialization completion. Stage-1 computation and initialization communication are excluded. Actual R execution times are saved separately in `summary` and the workbook. For visual comparison, a completed curve is extended horizontally at its terminal AD to the common figure endpoint.
+The horizontal axis reports simulated Stage-2 time measured from common initialization completion. Stage-1 computation and initialization communication are excluded. Actual R execution times are saved separately in `summary` and the workbook. For visual comparison, a completed curve is extended horizontally at its terminal AD to the common figure endpoint. At each local update count, AD averages the client errors at their respective completion states, and the associated time is the latest client completion time. The plotted pairs are then averaged over repetitions.
 
 ![AD under system heterogeneity](assets/asynchronous_AD_time.png)
 
@@ -552,4 +556,4 @@ fit$matched_trace  # AD and latest completion time at each local-update index
 fit$trace          # AD over simulated time
 ```
 
-`stage1` retains the shared initialization, and `profiles` retains per-repetition computation and communication conditions. Run records also retain client completion information and communication diagnostics. `AD_time.xlsx` contains six configuration sheets, `Summary`, and `Runs`. Configuration sheets store `local_k`, `time_sync`, `AD_sync`, `AD_sd_sync`, `time_async`, `AD_async`, `AD_sd_async`, and `n`. `Summary` reports terminal AD and timing means and standard deviations; `Runs` stores the 1,200 individual records. In these sheets, `simulated_*` fields refer to simulated Stage-2 time and `actual_*` fields refer to program execution time.
+`stage1` retains the shared initialization, and `profiles` retains per-repetition computation and communication conditions. Run records also retain client completion information and communication diagnostics. Saved neighbor arrays use the initial graph ordering; entries whose `connection_state` is not 3 identify the retained neighbors. Isolated termination retains the latest completed local coefficients. Matched-count summaries use only counts reached by every client in every repetition. `AD_time.xlsx` contains six configuration sheets, `Summary`, and `Runs`. Configuration sheets store `local_k`, `time_sync`, `AD_sync`, `AD_sd_sync`, `time_async`, `AD_async`, `AD_sd_async`, and `n`. `Summary` reports terminal AD and timing means and standard deviations; `Runs` stores the 1,200 individual records. In these sheets, `simulated_*` fields refer to simulated Stage-2 time and `actual_*` fields refer to program execution time.
