@@ -500,7 +500,7 @@ Both penalties use the same data and system-profile seeds. To determine which me
 
 ### 7.5 AD curves and running time
 
-AD is the equal-client mean coefficient error, $M^{-1}\sum_m\|\widehat\beta_m-\beta_m\|_2$. In each repetition, the curve at local-update index $k$ uses each client's coefficient after its own $k$th update. The associated time is the latest completion time of that update among all clients. AD and completion time are then averaged separately over 100 repetitions, for $k=1,\ldots,1000$. The saved `matched_trace` contains these per-repetition records. The separate `trace` contains the coefficient error at simulated time points.
+AD is the equal-client mean coefficient error, $M^{-1}\sum_m\|\widehat\beta_m-\beta_m\|_2$. In each repetition, the curve at local-update index $k$ uses each client's coefficient after its own $k$-th update. The associated time is the latest completion time of that update among all clients. AD and completion time are then averaged separately over 100 repetitions, for $k=1,\ldots,1000$. The saved `matched_trace` contains these per-repetition records. The separate `trace` contains the coefficient error at simulated time points.
 
 The horizontal axis reports simulated Stage-2 time measured from common initialization completion. Stage-1 computation and initialization communication are excluded. Actual R execution times are saved separately in `summary` and the workbook. For visual comparison, a completed curve is extended horizontally at its terminal AD to the common figure endpoint. At each local update count, AD averages the client errors at their respective completion states, and the associated time is the latest client completion time. The plotted pairs are then averaged over repetitions.
 
