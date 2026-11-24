@@ -1,10 +1,10 @@
-# DPerFL-RSR: Supplementary Materials and Reproducibility Guide
+# DPerFL-RSR
 
-This repository accompanies *DPerFL-RSR: To Be Determined*.
+DPerFL-RSR is a decentralized method for robust, sparse personalized linear regression. This repository provides the R implementation, experimental data, saved results, and supplementary proofs.
 
 ## 1. Repository contents
 
-- [sup.pdf](sup.pdf) provides detailed derivations of the Stage-1 and Stage-2 updates, proofs of the convergence and statistical results, and additional synthetic experiments examining the Huber and penalty parameters and the selection of client degree. It complements the algorithm, theory, and experimental sections of the main manuscript.
+- [sup.pdf](sup.pdf) provides detailed derivations of the Stage-1 and Stage-2 updates, proofs of the convergence and statistical results, and additional synthetic experiments examining the Huber and penalty parameters and the selection of client degree.
 - [ref.bib](ref.bib) provides the BibTeX references for the main manuscript, covering personalized and decentralized federated learning, robust regression, nonconvex regularization, and dataset sources. Its citation keys correspond to those used in the manuscript's LaTeX source.
 - The ZIP archives in `archives/` contain the R implementations, prepared data, saved experimental results, and plotting scripts. Extract them into the same destination directory to obtain the structure below.
 - [assets/acs_state_network.png](assets/acs_state_network.png) shows the state-level graph used in the ACS experiment.
@@ -117,7 +117,7 @@ configuration$statistics
 
 ### 3.1 Client sizes and coefficient dimensions
 
-Here, $p$ includes the intercept and $n_m$ is the number of training observations at client $m$. A high-dimensional client has $n_m<p$.
+Here, $p$ includes the intercept and $n_m$ is the number of training observations at client $m$. We classify clients with $n_m<p$ as high-dimensional and those with $n_m\ge p$ as low-dimensional.
 
 | Dataset | Observations used | Clients | $p$ | Training observations per client | Clients with $n_m<p$ | Graph edges |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -136,7 +136,7 @@ For ACS, every repetition samples 100 eligible observations without replacement 
 
 All four datasets use 75 presaved splits, `data/train_test_01.rds` through `data/train_test_75.rds`. All ten method/configuration entries read the same split for a given repetition. Splits are generated with seed 1 using `L'Ecuyer-CMRG`, `Inversion`, and `Rejection`.
 
-For ACS, Ames, and California Housing, the non-intercept predictors and the log response are centered and scaled using the pooled training observations in the current repetition. The same training means and sample standard deviations are used at every client and applied to test predictors. The intercept remains one. Predictions are transformed back to the original log-response scale before evaluating MSE. A globally constant predictor has its scale set to one. Local constant columns and rank-deficient client matrices are retained with the common feature ordering.
+For ACS, Ames, and California Housing, the non-intercept predictors and the log response are centered and scaled using the pooled training observations in the current repetition. The same training means and sample standard deviations are used at every client and applied to test predictors. The intercept remains one. Predictions are transformed back to the original log-response scale before evaluating MSE. Ames and California Housing assign a scale of one to predictors with zero variance in the pooled training observations. The ACS script checks that each non-intercept predictor has positive training variance. Local constant columns and rank-deficient client matrices are retained with the common feature ordering.
 
 Each method normalizes the local loss by the corresponding client's actual training sample count.
 
@@ -152,7 +152,7 @@ Both SCAD and MCP are evaluated. The DPerFL-RSR settings are:
 | California Housing | SCAD | 100 | 750 | 1 | 0.08 | 0.07 |
 | California Housing | MCP | 100 | 1,000 | 1 | 0.08 | 0.07 |
 
-For every dataset, $\iota_1=\iota_2=3$, $\rho_1=\rho_2^{(K_1+1)}=2$, $a=0.75$, and $\tau=75000$. The script parameter $K_2$ is the total iteration count: Stage 2 performs $K_2-K_1$ updates. The geographically defined graph specifies the pairs coupled by DPerFL-RSR. At iteration $k_2$, DPerFL-RSR uses $\rho_2^{(k_2)}=\rho_2^{(K_1+1)}[1+(k_2-K_1-1)/\tau]^a$. The synchronous synthetic experiments use $a=0.75$ and $\tau=7500$.
+For all four real datasets, $\iota_1=\iota_2=3$, $\rho_1=\rho_2^{(K_1+1)}=2$, $a=0.75$, and $\tau=75000$. The script parameter $K_2$ is the total iteration count: Stage 2 performs $K_2-K_1$ updates. The geographically defined graph specifies the pairs coupled by DPerFL-RSR. At iteration $k_2$, DPerFL-RSR uses $\rho_2^{(k_2)}=\rho_2^{(K_1+1)}[1+(k_2-K_1-1)/\tau]^a$. The experiments in `1.synthetic data/` use $a=0.75$ and $\tau=7500$.
 
 Individual estimation uses $K_1=6000$, $\sigma=1$, $\lambda_2=0.1$, $\iota_2=3$, and $\rho_1=2$ on each dataset. It fits a separate sparse Huber regression at each client.
 
@@ -200,9 +200,9 @@ Tables report means and sample standard deviations over 75 repetitions. Batch ru
 
 ### 4.1 Communities and Crime
 
-**Source.** The [UCI Communities and Crime dataset](https://doi.org/10.24432/C53W3X) provides community-level crime and socioeconomic variables. The response is `ViolentCrimesPerPop`.
+**Source.** The [UCI Communities and Crime Unnormalized dataset](https://doi.org/10.24432/C5PC8X) provides community-level crime and socioeconomic variables. The response is `ViolentCrimesPerPop`.
 
-**Preprocessing and clients.** We follow the preprocessing of [PerFL-RSR](https://doi.org/10.1080/01621459.2024.2321652). The prepared data contain 99 predictors and an intercept, with 1,054 observations assigned to 111 counties. Counties with at most three observations are excluded; retained county sizes range from 4 to 76. Each client's training size is below $p=100$.
+**Preprocessing and clients.** Following the preprocessing of [PerFL-RSR](https://doi.org/10.1080/01621459.2024.2321652), we standardized the predictors and response across complete records before selecting counties and splitting the data. The prepared data contain 99 predictors and an intercept, with 1,054 observations assigned to 111 counties. Counties with at most three observations are excluded; retained county sizes range from 4 to 76. Each client's training size is below $p=100$.
 
 **Graph.** Retained counties in the same state are fully connected. Each cross-state county pair is connected with probability 0.075, using seed 1 in the fitting scripts. The fitted graph has 896 undirected edges and degrees between 3 and 29. It represents dense within-state collaboration together with less frequent cross-state links. The fitting scripts construct this graph directly.
 
@@ -212,7 +212,7 @@ Tables report means and sample standard deviations over 75 repetitions. Batch ru
 
 **Population and clients.** Retain the contiguous 48 states and observations satisfying `AGEP > 16`, `PINCP > 100`, and `WKHP > 0`. The resulting pool contains 1,644,152 records, with 3,064–195,665 records per state. The selected fields are complete. Every repetition uses 4,800 records: 3,840 for training and 960 for testing. All states have 80 training records and $p=13$.
 
-**Preprocessing.** Set $y=\log(\mathrm{PINCP})$. Excluding `OCCP`, `RELP`, and `POBP`, and grouping marital status, race, and employment sector, follows Appendix C.1 of [Diana et al., Attribute Inference Attacks for Federated Regression Tasks](https://doi.org/10.1609/aaai.v39i15.33787). The log-income transformation is also used in the authors' [linear-regression data loader](https://github.com/francescodiana99/fedkit-learn/blob/93dfc110c6655d7784294e14f824fda5a922d8fa/fedklearn/datasets/income/income.py). Age squared, `log1p(WKHP)`, and the following education grouping specify the representation used here.
+**Preprocessing.** Set $y=\log(\mathrm{PINCP})$. Following Appendix C.1 of [Diana et al., Attribute Inference Attacks for Federated Regression Tasks](https://doi.org/10.1609/aaai.v39i15.33787), we omit `OCCP`, `RELP`, and `POBP` and group the categories of marital status, race, and employment sector. The log-income transformation is also used in the authors' [linear-regression data loader](https://github.com/francescodiana99/fedkit-learn/blob/93dfc110c6655d7784294e14f824fda5a922d8fa/fedklearn/datasets/income/income.py). Age squared, `log1p(WKHP)`, and the following education grouping specify the representation used here.
 
 | Predictor(s) | Definition |
 | --- | --- |
@@ -325,13 +325,13 @@ The administrative level determines the available geographical relation. Communi
 | California Housing | DPerFL-RSR | SCAD | 0.07954 (0.00715) | 47.773 (4.260) | 9.246 |
 | California Housing | DPerFL-RSR | MCP | 0.07829 (0.00694) | 43.293 (3.229) | 12.299 |
 
-**Communities and Crime.** DPerFL-RSR attains the lowest mean MSE under both penalties. Relative to PerFL-RSR, mean MSE is 18.6%–19.8% lower, AMS is 67.3%–78.9% lower, and batch runtime is 93.3%–95.1% shorter. Its mean AMS is also below individual estimation, Ditto, and IFCA. These results support information sharing and coefficient grouping when every client has fewer training observations than coefficients.
+**Communities and Crime.** DPerFL-RSR attains the lowest mean MSE under both penalties. Relative to PerFL-RSR, mean MSE is 18.6%–19.8% lower, AMS is 67.3%–78.9% lower, and batch runtime is 93.3%–95.1% shorter. Its mean AMS is also lower than that of individual estimation, Ditto, and IFCA. These results support information sharing and coefficient grouping when every client has fewer training observations than coefficients.
 
 **ACS.** DPerFL-RSR has lower mean MSE than PerFL-RSR, individual estimation, FedAvg, and Ditto, and the shortest batch runtime. IFCA gives the lowest mean MSE at 0.70312; DPerFL-RSR gives 0.71508 with SCAD and 0.71174 with MCP, together with 30.0% and 26.8% lower AMS than IFCA. This low-dimensional setting illustrates the relationship between prediction and coordinate-wise coefficient sharing.
 
 **Ames Housing.** Relative to PerFL-RSR, DPerFL-RSR reduces mean MSE by 5.0%–5.6%, mean AMS by 37.9%–40.4%, and batch runtime by 45.8%–56.0%. Ditto gives the lowest mean MSE at 0.01720, while DPerFL-RSR has 96.1%–96.2% lower AMS. This experiment illustrates compact coefficient sharing across high- and low-dimensional clients with unequal sample sizes.
 
-**California Housing.** Relative to PerFL-RSR, DPerFL-RSR reduces mean MSE by 42.1%–43.1% and batch runtime by 38.3%–55.8%. Its mean MSE is numerically close to individual estimation: 0.07954 versus 0.07935 with SCAD and 0.07829 versus 0.07831 with MCP, with 67.8% and 70.9% lower AMS. One possible interpretation is that county-level relationships admit approximate coefficient sharing, so fusion primarily reduces coefficient diversity while retaining similar prediction error. Relative to Ditto, DPerFL-RSR has 5.0%–6.7% higher mean MSE and 89.1%–90.1% lower mean AMS. These results illustrate the potential for a compact coefficient representation across a mixture of high- and low-dimensional clients.
+**California Housing.** Relative to PerFL-RSR, DPerFL-RSR reduces mean MSE by 42.1%–43.1% and batch runtime by 38.3%–55.8%. DPerFL-RSR and individual estimation have similar mean MSEs (0.07954 and 0.07935 with SCAD, 0.07829 and 0.07831 with MCP). Relative to individual estimation, DPerFL-RSR has 67.8% lower mean AMS with SCAD and 70.9% lower mean AMS with MCP. One possible interpretation is that county-level relationships admit approximate coefficient sharing, so fusion primarily reduces coefficient diversity while retaining similar prediction error. Relative to Ditto, DPerFL-RSR has 5.0%–6.7% higher mean MSE and 89.1%–90.1% lower mean AMS. These results illustrate the potential for a compact coefficient representation across a mixture of high- and low-dimensional clients.
 
 ### Repeated-split hypothesis comparisons
 
@@ -450,7 +450,7 @@ Stage 2 starts from the Stage-1 coefficient estimates. Each oriented $q_{mm'}$ i
 
 Silence is measured from the Stage-2 start or the last accepted newer iterative message. If it exceeds $D_m$, the client sends a disconnection notice and permanently removes that neighbor; receiving such a notice also closes the connection. Before the next coefficient update, removed neighbors leave the fusion terms. If the positive remaining degree $d_{\mathrm{new}}$ requires a larger $\rho_2$ to satisfy Assumption 2, it is multiplied by $d_{\mathrm{old}}/d_{\mathrm{new}}$. Subsequent scheduled penalty values retain any degree correction. A client with no remaining neighbors ends Stage 2. At normal completion, a client sends its last auxiliary vector to help updating neighbors finish. A recipient retains an accepted final input in its fusion terms and stops sending messages to that neighbor, waiting for its updates, and checking its silence.
 
-The synchronous method uses a common iteration barrier and waits for the required current-iteration messages. Both methods run with the same transport model. The environment imposes finite delays rather than permanent network failures, since the synchronous algorithm has no mechanism for permanent disconnection. Such delays can nevertheless exceed the asynchronous disconnection threshold. A closed asynchronous connection is not reopened when the network condition recovers.
+The synchronous method uses a common iteration barrier and waits for the required current-iteration messages. Both methods use the same transport model with finite message delays. If an updating neighbor remains silent beyond the disconnection threshold, the asynchronous client closes that connection for the rest of the run.
 
 ### 7.3 Local computation and communication
 
@@ -491,12 +491,12 @@ Every repetition generates new covariates, responses, computation costs, edge as
 | Computation costs | $202910250+r$ |
 | Edge ordering | $203010250+r$ |
 | Message jitter | $203110250+r$ |
-| Event execution order | $203210250+r$ |
+| Base seed for the order of the two methods | $203210250+r$ |
 | High-delay-window edges | $203310250+r$ |
 | Window start times | $203410250+r$ |
 | Window durations | $203510250+r$ |
 
-The same repetition seeds are used for both penalties. Each noise/penalty file contains the synchronous and asynchronous runs from all 100 paired repetitions, giving 600 paired comparisons and 1,200 algorithm runs overall. The full seed table and system profiles are saved with the results.
+Both penalties use the same data and system-profile seeds. To determine which method runs first, add 100 for SCAD or 300 for MCP to the base seed, then add 0, 400, or 800 for Student's $t$, normal, or Cauchy noise, respectively. Each noise/penalty file contains the synchronous and asynchronous runs from all 100 paired repetitions, giving 600 paired comparisons and 1,200 algorithm runs overall. The full seed table and system profiles are saved with the results.
 
 ### 7.5 AD curves and running time
 
