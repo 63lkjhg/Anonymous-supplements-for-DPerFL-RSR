@@ -134,9 +134,7 @@ For Communities and Crime, Ames, and California Housing, each client contributes
 
 For ACS, every repetition samples 100 eligible observations without replacement within each state and then assigns 80 to training and 20 to testing. Sampling is repeated from the full eligible state pool in each repetition.
 
-All four datasets use 75 presaved splits, `data/train_test_01.rds` through `data/train_test_75.rds`. All ten method/configuration entries read the same split for a given repetition. Splits are generated with seed 1 using `L'Ecuyer-CMRG`, `Inversion`, and `Rejection`.
-
-For ACS, Ames, and California Housing, the non-intercept predictors and the log response are centered and scaled using the pooled training observations in the current repetition. The same training means and sample standard deviations are used at every client and applied to test predictors. The intercept remains one. Predictions are transformed back to the original log-response scale before evaluating MSE. Ames and California Housing assign a scale of one to predictors with zero variance in the pooled training observations. The ACS script checks that each non-intercept predictor has positive training variance. Local constant columns and rank-deficient client matrices are retained with the common feature ordering.
+All four datasets use 75 presaved splits, `data/train_test_01.rds` through `data/train_test_75.rds`. All ten method/configuration entries read the same split for a given repetition. 
 
 Each method normalizes the local loss by the corresponding client's actual training sample count.
 
@@ -154,11 +152,9 @@ Both SCAD and MCP are evaluated. The DPerFL-RSR settings are:
 
 For all four real datasets, $\iota_1=\iota_2=3$, $\rho_1=\rho_2^{(K_1+1)}=2$, $a=0.75$, and $\tau=75000$. The script parameter $K_2$ is the total iteration count: Stage 2 performs $K_2-K_1$ updates. The geographically defined graph specifies the pairs coupled by DPerFL-RSR. At iteration $k_2$, DPerFL-RSR uses $\rho_2^{(k_2)}=\rho_2^{(K_1+1)}[1+(k_2-K_1-1)/\tau]^a$. The experiments in `1.synthetic data/` use $a=0.75$ and $\tau=7500$.
 
-Individual estimation uses $K_1=6000$, $\sigma=1$, $\lambda_2=0.1$, $\iota_2=3$, and $\rho_1=2$ on each dataset. It fits a separate sparse Huber regression at each client.
+**Individual.** Individual estimation uses $K_1=6000$, $\sigma=1$, $\lambda_2=0.1$, $\iota_2=3$, and $\rho_1=2$ on each dataset. It fits a separate sparse Huber regression at each client.
 
-PerFL-RSR uses Huber parameter 3, `itermax=1000`, `proportion=1`, $\rho=2$, $\tau=1$, and $\iota=3$. Its penalty sequence is `exp(seq(log(10), log(1e-6), length=10))`, with fusion and sparsity parameters equal to its second and sixth entries, approximately 1.668100537 and 0.001291550. Initialization uses the first column of `Unitfit`'s coefficient output, including its training-only two-fold procedure. PerFL-RSR uses coefficient-change stopping and all-pairs fusion.
-
-**FedAvg.** The implementation follows the Huber–SCAD/MCP template supplied with PerFL-RSR. Huber thresholds and penalty parameters are selected by two-fold cross-validation within each client's training data. The SCAD and MCP shape parameters are 3.7 and 3, respectively. Updates use $\rho=2$ and $\tau=0.03$, with equal weight assigned to each client during aggregation.
+**PerFL-RSR and FedAvg.** Similar to synthetic data experiments, the implementation follows [PerFL-RSR](https://www.tandfonline.com/doi/full/10.1080/01621459.2024.2321652)
 
 **Ditto and IFCA.** Both use the local objective
 
