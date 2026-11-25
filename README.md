@@ -418,7 +418,7 @@ At each client, the 14 non-intercept covariates are generated from a zero-mean m
 | Normal | Mean 0, standard deviation 1.414 | Mean 0, standard deviation 1 |
 | Cauchy | Location 0, scale 1 | Location 0, scale 1.5 |
 
-The initial graph is a connected degree-6 ring lattice. Each client is connected to the clients at offsets $\pm1$, $\pm2$, and $\pm3$, with indices interpreted cyclically, giving 150 undirected edges. Computation groups are assigned separately from regression groups.
+The initial graph is a connected degree-6 ring lattice. Each client is connected to the clients at offsets $\pm1$, $\pm2$, and $\pm3$, with indices interpreted cyclically, giving 150 undirected edges.
 
 ### 7.2 Optimization and asynchronous protocol
 
@@ -532,7 +532,7 @@ source('plot.R')
 
 Alternatively, execute `Rscript extract_results.R` followed by `Rscript plot.R` from that directory. Reading and plotting the supplied results do not require a new optimization run.
 
-To fit the experiments, run `Rscript DPerFL-RSR_SCAD.R` and `Rscript DPerFL-RSR_MCP.R` successively. Existing compatible result files are validated and reused. For a new fit of all repetitions, use a copy of the experiment directory with an empty `results/` directory. Keep the supplied original results for comparison.
+To fit the experiments, run `Rscript DPerFL-RSR_SCAD.R` and `Rscript DPerFL-RSR_MCP.R` successively. Existing compatible result files are validated and reused. For a new fit of all repetitions, use a copy of the experiment directory with an empty `results/` directory.
 
 Each Rdata file contains one object, `result`, with `config`, `seeds`, `stage1`, `profiles`, `signatures`, `runs`, `summary`, and `execution`. For example:
 
