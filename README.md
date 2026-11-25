@@ -163,7 +163,7 @@ F_m(\beta)=\frac{1}{n_m}\sum_i H_4(y_{mi}-x_{mi}^{\mathsf T}\beta)
 +\frac{0.001}{2}\|\beta\|_2^2,
 $$
 
-where $H_4$ is the Huber loss with threshold 4. The ridge term acts on all coefficients, including the intercept, and gives a strongly convex, smooth local objective.
+where $H_4$ is the Huber loss with threshold 4. The ridge term gives a strongly convex, smooth local objective.
 
 [Ditto](https://proceedings.mlr.press/v139/li21h.html) estimates an equal-client global model $w$ and personalized models $v_m$ with objectives
 
@@ -186,11 +186,11 @@ $$
 \sum_{i\in\mathcal T_m}(y_{mi}-\widehat y_{mi})^2.
 $$
 
-Communities and Crime is evaluated on its standardized response scale. ACS uses natural-log income; Ames and California use natural-log price. Within-dataset comparisons use the same response scale. For ACS, equal state test-set sizes also make the client average equal to the observation average.
+Communities and Crime is evaluated on its standardized response scale. ACS uses natural-log income; Ames and California use natural-log price. Within-dataset comparisons use the same response scale. 
 
-AMS is the number of distinct scalar coefficient values after pooling the returned coefficients across clients and rounding to three decimal places, including intercepts and zero. It measures coefficient-value diversity and grouping.
+AMS is the number of distinct scalar coefficient values after pooling the returned coefficients across clients and rounding to three decimal places, including intercepts and zero. Coefficient sharing and sparsity can both reduce AMS because each distinct value, including zero, is counted only once.
 
-Tables report means and sample standard deviations over 75 repetitions. Batch runtime is the recorded wall-clock time for all 75 repetitions with 31 workers, including the method-specific training pipeline and evaluation. Preprocessing and split generation precede fitting.
+Tables report means and sample standard deviations over 75 repetitions. Batch runtime is the recorded wall-clock time for all 75 repetitions with 31 workers, including the method-specific training pipeline and evaluation. 
 
 ## 4. Dataset descriptions, preprocessing, and geographical graphs
 
@@ -254,9 +254,9 @@ Training sizes range from 7 to 355. Blueste, Greens, NPkVill, and Veenker have f
 
 ### 4.4 California Housing
 
-**Source.** California Housing contains census block-group characteristics from the 1990 census and recorded median house values; see [Pace and Barry (1997)](https://doi.org/10.1016/S0167-7152(96)00140-X) and the [dataset description](https://scikit-learn.org/stable/modules/generated/sklearn.datasets.fetch_california_housing.html). The supplied `housing.csv` has 20,640 rows and includes `ocean_proximity` and missing bedroom counts.
+**Source.** California Housing contains census block-group characteristics from the 1990 census and recorded median house values; see [Pace and Barry (1997)](https://doi.org/10.1016/S0167-7152(96)00140-X) and the [dataset description](https://scikit-learn.org/stable/modules/generated/sklearn.datasets.fetch_california_housing.html). The supplied `housing.csv` has 20,640 rows of data.
 
-**Preprocessing and clients.** Assign observations to counties using their coordinates and the polygons in the [Plotly county GeoJSON](https://raw.githubusercontent.com/plotly/datasets/master/geojson-counties-fips.json). Polygon holes are excluded. Remove 230 observations that cannot be assigned to a county, remove incomplete records, and require positive household counts and house values. These steps leave 20,204 observations. Retain counties with at least four valid records, obtaining 20,201 observations in 57 counties. County sizes range from 8 to 5,750. Recorded upper-capped house values remain in the data.
+**Preprocessing and clients.** Assign observations to counties using their coordinates and the polygons in the [Plotly county GeoJSON](https://raw.githubusercontent.com/plotly/datasets/master/geojson-counties-fips.json). Polygon holes are excluded. Remove 230 observations that cannot be assigned to a county, remove incomplete records, and require positive household counts and house values. These steps leave 20,204 observations. Retain counties with at least four valid records, obtaining 20,201 observations in 57 counties. County sizes range from 8 to 5,750. 
 
 Set $y=\log(v)$, where $v$ denotes `median_house_value`. The predictors are:
 
@@ -271,10 +271,6 @@ Set $y=\log(v)$, where $v$ denotes `median_house_value`. The predictors are:
 These 11 predictors and an intercept give $p=12$. Each repetition uses 16,182 training and 4,019 test observations. Training sizes range from 7 to 4,600; Del Norte, Modoc, and Sierra have 9, 7, and 7 training observations, respectively. The other 54 clients have at least 12.
 
 **Graph.** Connect two retained counties if their polygons share a nonzero boundary segment, comparing segment endpoints rounded to six decimal places. The binary undirected graph has 57 nodes and 133 edges, is connected, and has degrees 1–8. Nodes follow ascending county FIPS codes. `data/county.csv` records county identities and counts, and `data/Adj.csv` records the graph.
-
-### 4.5 Relationship between the graph constructions
-
-The administrative level determines the available geographical relation. Communities and Crime uses county clients with state membership to define dense within-state links and sparse cross-state links. ACS uses state clients and state boundaries; California uses county clients and county boundaries. Ames provides neighborhood labels and residential coordinates, supporting a local nearest-neighbor graph. Each graph specifies a fixed set of client-to-client communication links for DPerFL-RSR.
 
 ## 5. Real-data results
 
