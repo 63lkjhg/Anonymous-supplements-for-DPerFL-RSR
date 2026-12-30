@@ -1,4 +1,9 @@
-# DPerFL-RSR
+# DPerFL-RSR: Robust and Sparse Personalized Linear Regression over Decentralized Federated Networks
+
+| Author | Affiliation | Email |
+| --- | --- | --- |
+| Haishuo Wang | International Business School, Zhejiang University, Hangzhou, China | <haishuo.24@intl.zju.edu.cn> |
+| Jia Gu | Center for Data Science, Zhejiang University, Hangzhou, China | <gujia@zju.edu.cn> |
 
 DPerFL-RSR is a decentralized method for robust, sparse personalized linear regression. This repository provides the R implementation, experimental data, saved results, and supplementary proofs.
 
